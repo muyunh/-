@@ -248,7 +248,7 @@
   .galaxy-star::before{content:'';position:absolute;inset:-15%;border-radius:50%;background:radial-gradient(circle,#fff9ebd9 0%,#fff4cc85 10%,color-mix(in srgb,var(--galaxy-ink,#ffa6cf) 66%,transparent) 25%,transparent 62%);opacity:var(--star-brightness,1);pointer-events:none}
   .galaxy-glint{width:82%;height:82%;background:radial-gradient(circle,#fff 0%,#fff8e9 18%,#ffe0a0 45%,var(--galaxy-ink,#ffa6cf) 85%);clip-path:polygon(50% 0%,56% 37%,78% 22%,63% 44%,100% 50%,63% 56%,78% 78%,56% 63%,50% 100%,44% 63%,22% 78%,37% 56%,0% 50%,37% 44%,22% 22%,44% 37%);filter:drop-shadow(0 0 4px var(--galaxy-ink,#ffa6cf));opacity:var(--star-brightness,1)}
   .galaxy-gift[data-kind=star]:hover .galaxy-star,.galaxy-gift[data-kind=star]:focus-visible .galaxy-star{filter:brightness(1.4) drop-shadow(0 0 6px #fff0bb)}
-  body:has(#gift-galaxy[data-state=stars]) .handwriting-panel,body:has(#gift-galaxy[data-state=stars]) .wish-panel{opacity:.18;transition:opacity .5s ease}
+  /* Text keeps its original opacity while the galaxy is expanded. */
 
   /* Luisa customer layout: uncluttered, with a portable hand-drawn title. */
   .handwriting-panel{position:fixed;top:max(16px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);width:min(86vw,480px);max-width:none;margin:0;z-index:2;}
