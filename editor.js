@@ -87,7 +87,7 @@
   let audioRequest;
   let busy = false;
   let readingPhotos = false;
-  const revision = '20261224-r19';
+  const revision = '20261224-r20';
   const versioned = path => path + (path.includes('?')?'&':'?') + 'v=' + revision;
   let cachedVideos=[], videoRevision=0;
   function syncAlbum() {
@@ -291,7 +291,13 @@
     const copy = doc.querySelector('.poem-copy');
     copy.replaceChildren();
     copy.closest('.wish-panel').hidden = !words.trim();
-    const paragraphs = words.trim().split(/\n[ \t]*\n+/u).filter(Boolean);
+    const parts = words.trim().split(/(\n[ \t]*\n(?:[ \t]*\n)*)/u);
+    const paragraphs = [];
+    for (let i=0;i<parts.length;i+=2) {
+      if(!parts[i].trim())continue;
+      const gap=parts[i+1] || '';
+      paragraphs.push({paragraph:parts[i], extraEmptyLines:Math.max(0,(gap.match(/\n/g)||[]).length-2)});
+    }
     if (paragraphs.length === 0) {
       const region = copy.closest('.wish-panel');
       region.setAttribute('aria-hidden', 'true');
@@ -299,8 +305,9 @@
       return;
     }
 
-    for (const [index, paragraph] of paragraphs.entries()) {
+    for (const [index, {paragraph,extraEmptyLines}] of paragraphs.entries()) {
       const element = doc.createElement('p');
+      if(extraEmptyLines>0) element.style.paddingBottom=String(extraEmptyLines*1.95)+'em';
       if (index === 0 && /^to\s*[:：]/iu.test(paragraph)) element.className = 'wish-to';
       if (/^(圣诞快乐|merry christmas)[！!]?$/iu.test(paragraph)) element.className = 'wish-salute';
       for (const [lineIndex, line] of paragraph.split('\n').entries()) {
