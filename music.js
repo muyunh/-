@@ -1,7 +1,16 @@
 (() => {
   const audio = document.getElementById('soundtrack');
   if (!audio) return;
-  if (document.documentElement.dataset.previewAudio === 'true' && window.frameElement) return;
+  const shared = document.documentElement.dataset.previewAudio === 'true' && window.frameElement ? window.parent.noelPreviewAudio : null;
+  const player = shared || audio;
+  const button=document.getElementById('sound-toggle');
+  if(button){
+    const update=()=>{button.textContent=player.paused||player.muted?'Play music':'Mute';};
+    button.addEventListener('click',()=>{if(!player.paused&&!player.muted)player.muted=true;else{player.muted=false;player.play().catch(()=>{});}update();});
+    for(const event of ['play','pause','volumechange'])player.addEventListener(event,update);
+    update();
+  }
+  if(shared)return;
   audio.volume = 0.5;
   audio.loop = true;
   audio.autoplay = true;

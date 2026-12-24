@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="en" data-tree-theme="pine" data-greeting-font="handwritten" data-customer="luisa">
+<html lang="en" data-tree-theme="pine" data-greeting-font="handwritten" data-greeting-title="Merry Christmas" data-recipient="Lulu" data-tree-brightness="100" data-star-strength="100" data-poem-speed="13">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>Merry Christmas, luisa</title>
+<title>Merry Christmas, Lulu</title>
 
 <style>
   :root{
@@ -255,6 +255,8 @@
   #handwritten-greeting{aspect-ratio:438 / 145;filter:drop-shadow(0 0 5px #fff1e0a0) drop-shadow(0 0 15px #eebcd05e);}
   #scene-actions{bottom:max(14px,calc(env(safe-area-inset-bottom) + 8px));gap:5px;background:#140d20b8;}
   #scene-actions button{min-height:40px;}
+  #sound-toggle:not([hidden]){bottom:max(67px,calc(env(safe-area-inset-bottom) + 60px));}
+  body:has(#sound-toggle:not([hidden])) .wish-panel{bottom:110px;}
   @media(orientation:portrait){.handwriting-panel{top:max(22px,env(safe-area-inset-top));width:min(88vw,440px)}#scene-actions{bottom:max(12px,env(safe-area-inset-bottom));}}
   @media(orientation:portrait){.wish-panel{bottom:max(72px,calc(env(safe-area-inset-bottom) + 65px));}}
   @media(max-width:390px){#scene-actions button{padding:7px 7px;font-size:11px;}}
@@ -263,14 +265,14 @@
 </head>
 <body>
 <div class="winter-backdrop" aria-hidden="true"></div><canvas id="sky" aria-hidden="true"></canvas>
-<audio id="soundtrack" src="soundtrack.mp3" preload="auto" autoplay loop playsinline></audio>
+<audio id="soundtrack" src="soundtrack.mp3" preload="auto" autoplay loop playsinline></audio><button id="sound-toggle" type="button" hidden>Music</button>
 
 
 <div class="stage">
 
   <section class="handwriting-panel">
     <!-- 修改画布中的这句文字即可替换手写祝福 -->
-    <canvas id="handwritten-greeting" role="img">Merry Christmas — luisa</canvas>
+    <canvas id="handwritten-greeting" role="img">Merry Christmas — Lulu</canvas>
   </section>
 
   <!-- 中间圣诞树 -->
@@ -291,7 +293,7 @@
 <script src="interaction.js"></script>
 
 <script src="vendor/hershey-latin.js"></script>
-<script src="greeting.js"></script>
+<script src="greeting.js?v=20261224-r18"></script>
 <script src="photos.js"></script>
 <script src="silver.js"></script>
 <script src="fireworks.js"></script>
@@ -311,8 +313,8 @@
 <script src="heart-fireworks.js"></script>
 <script src="gift.js"></script>
 <script src="gift-galaxy.js"></script>
-<script src="tree.js"></script>
-<script src="music.js"></script>
+<script src="tree.js?v=20261224-r18"></script>
+<script src="music.js?v=20261224-r18"></script>
 
 <script>window.addEventListener('noel:gesture-heart',()=>{const el=document.createElement('span');el.className='heart-burst';el.textContent='♡';document.body.append(el);setTimeout(()=>el.remove(),1400);});</script>
 </body>

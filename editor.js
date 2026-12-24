@@ -5,6 +5,15 @@
   const hidePanel = document.getElementById('hide-panel');
   const greeting = document.getElementById('greeting-text');
   const greetingFont = document.getElementById('greeting-font');
+  const recipient = document.getElementById('recipient-text');
+  const brightness = document.getElementById('tree-brightness');
+  const stars = document.getElementById('star-strength');
+  const showActions = document.getElementById('show-actions');
+  const showGift = document.getElementById('show-gift');
+  const showMusic = document.getElementById('show-music');
+  const poemSpeed = document.getElementById('poem-speed');
+  function syncSliders(){document.getElementById('brightness-out').textContent=brightness.value+'%';document.getElementById('stars-out').textContent=stars.value+'%';}
+  brightness.addEventListener('input',syncSliders);stars.addEventListener('input',syncSliders);syncSliders();
   const treeColor = document.getElementById('tree-color');
   const customTreeColor = document.getElementById('custom-tree-color');
   treeColor.addEventListener('input',()=>{customTreeColor.checked=true;});
@@ -12,76 +21,11 @@
   const copyTemplate = document.getElementById('copy-template');
   const copyHint = document.getElementById('copy-hint');
   const copyPresets = {
-    winter: { greeting: greeting.value, poem: poem.value },
-    friend: { greeting: 'To My Friend', poem: `TO：我亲爱的朋友
-
-圣诞快乐！
-
-这一年，谢谢你陪我分享快乐，
-也接住那些说不出口的疲惫。
-有些日子平平无奇，
-却因为有你而值得记住。
-
-愿新的一年，我们依然有说不完的话，
-有想见就见的勇气，
-有一起去看的风景，
-也有各自闪闪发光的生活。
-
-愿你常常开心，偶尔幸运，
-每天都被生活温柔以待。
-下一个圣诞，我们还要一起过。` },
-    love: { greeting: 'With Love', poem: `TO：我心动的你
-
-圣诞快乐！
-
-今年的圣诞愿望不多，
-想和你看一场雪，
-想牵着你的手走过亮起彩灯的街道，
-想把每个普通的日子都过成纪念日。
-
-如果星星能够寄出心意，
-这一整片银河，都是写给你的信。
-如果烟花能够替我说话，
-每一次绽放，都在说我喜欢你。
-
-愿以后的冬天，
-身边有你，眼里有光，
-故事很长，我们慢慢写。` },
-    healing: { greeting: 'Be Happy', poem: `TO：努力生活的你
-
-圣诞快乐！
-
-这一年辛苦了。
-那些独自走过的路，
-那些咬牙坚持的时刻，
-都值得一份温柔的奖励。
-
-不必每一天都很厉害，
-也不必急着成为谁期待的样子。
-好好吃饭，好好睡觉，
-把心事交给晚风，把疲惫留在昨天。
-
-愿往后的日子，
-小事有欢喜，大事有底气。
-愿你平安、自在，
-永远拥有重新出发的勇气。` },
-    fun: { greeting: 'Ho Ho Ho', poem: `TO：今年最可爱的你
-
-圣诞快乐！
-
-叮！你的专属圣诞好运礼包已送达。
-里面装着快乐无限、烦恼清零，
-还有三份甜甜的惊喜，
-以及一棵永远不会掉叶子的圣诞树。
-
-愿你的钱包越来越鼓，
-奶茶永远不踩雷，
-想买的东西刚好打折，
-想见的人刚好有空。
-
-记得点击礼物盒查收心意！
-新的一年继续做快乐的小朋友，
-好运常驻，开心翻倍！` }
+    winter:{greeting:'Merry Christmas',poem:'Wishing you warmth and joy this Christmas.'},
+    friend:{greeting:'Merry Christmas',poem:'May friendship and laughter light up your holidays.'},
+    love:{greeting:'With Love',poem:'May this Christmas bring us beautiful memories together.'},
+    healing:{greeting:'Happy Holidays',poem:'Wishing you peace, happiness, and a wonderful New Year.'},
+    fun:{greeting:'Ho Ho Ho',poem:'May your holidays be full of little surprises and big smiles.'}
   };
   copyTemplate.addEventListener('change', () => {
     const preset = copyPresets[copyTemplate.value];
@@ -93,7 +37,7 @@
     poem.value = preset.poem;
     copyHint.textContent = '已填入模板，可修改称呼及祝福，点击预览生效。';
   });
-  for (const field of [greeting,poem]) field.addEventListener('input', () => {
+  for (const field of [greeting,recipient,poem]) field.addEventListener('input', () => {
     copyTemplate.value = 'custom';
     copyHint.textContent = '已自定义文案，点击预览查看效果。';
   });
@@ -143,7 +87,7 @@
   let audioRequest;
   let busy = false;
   let readingPhotos = false;
-  const revision = '20261209-r17';
+  const revision = '20261224-r18';
   const versioned = path => path + (path.includes('?')?'&':'?') + 'v=' + revision;
   let cachedVideos=[], videoRevision=0;
   function syncAlbum() {
@@ -290,7 +234,7 @@
     const scene=await fetchText('scene.html');
     if(previewing)return {scene,scripts:{},notices:{},audio:versioned('soundtrack.mp3'),external:true};
     const doc=new DOMParser().parseFromString(scene,'text/html');
-    const paths=Array.from(doc.querySelectorAll('script[src]'),s=>s.getAttribute('src')).filter(p=>!(p==='vendor/hanzi-medians.js'&&!/\p{Script=Han}/u.test(settings.greeting))&&!(p==='silver.js'&&settings.template!=='silver')&&!(p==='fireworks.js'&&settings.template!=='fireworks')&&!(p==='music.js'&&settings.mode==='none'));
+    const paths=Array.from(doc.querySelectorAll('script[src]'),s=>s.getAttribute('src').split('?')[0]).filter(p=>!(p==='vendor/hanzi-medians.js'&&!/\p{Script=Han}/u.test(settings.greeting))&&!(p==='silver.js'&&settings.template!=='silver')&&!(p==='fireworks.js'&&settings.template!=='fireworks')&&!(p==='music.js'&&settings.mode==='none'));
     const notices={'vendor/three.min.js':'vendor/LICENSE-three.txt','tree.js':'LICENSE-interactive-xmas-tree.txt','vendor/hanzi-medians.js':'vendor/ARPHICPL.TXT','vendor/hershey-latin.js':'vendor/HERSHEY-NOTICE.txt'};
     const scripts=Object.fromEntries(await Promise.all(paths.map(async p=>[p,await fetchText(p)])));
     const credits=Object.fromEntries(await Promise.all(paths.filter(p=>notices[p]).map(async p=>[p,await fetchText(notices[p])])));
@@ -387,8 +331,17 @@
     if (settings.media.length) {
       const data = doc.createElement('script'); data.id='gift-media'; data.type='application/json'; data.textContent=JSON.stringify(settings.media).replace(/</g,'\\u003c'); doc.head.append(data);
     }
-    doc.title = settings.greeting;
-    doc.querySelector('#handwritten-greeting').textContent = settings.greeting;
+    const data=doc.documentElement.dataset;
+    data.greetingTitle=settings.greeting;
+    data.recipient=settings.recipient;
+    data.treeBrightness=settings.brightness;
+    data.starStrength=settings.stars;
+    data.poemSpeed=settings.poemSpeed;
+    doc.title = [settings.greeting,settings.recipient].filter(Boolean).join(' — ');
+    doc.querySelector('#handwritten-greeting').textContent = doc.title;
+    doc.querySelector('#scene-actions').hidden = !settings.showActions;
+    doc.querySelector('#gift-open').hidden = !settings.showGift;
+    doc.querySelector('#sound-toggle').hidden = !(settings.showMusic && audio);
     writePoem(doc, settings.poem);
     doc.querySelectorAll('link[rel="stylesheet"]').forEach(link => link.remove());
 
@@ -406,7 +359,7 @@
 
     const notices = [];
     for (const script of doc.querySelectorAll('script[src]')) {
-      const path = script.getAttribute('src');
+      const path = script.getAttribute('src').split('?')[0];
       if ((path === 'music.js' && !audio) || (path === 'silver.js' && settings.template !== 'silver') ||
           (path === 'fireworks.js' && settings.template !== 'fireworks') ||
           (path === 'vendor/hanzi-medians.js' && !/\p{Script=Han}/u.test(settings.greeting))) {
@@ -465,7 +418,7 @@
     const url = URL.createObjectURL(file);
     const link = document.createElement('a');
     link.href = url;
-    link.download = 'noel-luisa.html';
+    link.download = 'noel-christmas.html';
     document.body.append(link);
     link.click();
     link.remove();
@@ -474,10 +427,14 @@
 
   async function apply(action) {
     if (previewButton.disabled || !form.reportValidity()) return;
-    if (/\p{Script=Han}/u.test(poem.value)) { report('客户版要求纯英文，请移除文案中的中文。', 'error'); poem.focus(); return; }
     const isSilver = template.value === 'silver';
     const settings = {
       greeting: greeting.value.trim(),
+      recipient: recipient.value.trim(),
+      brightness: Number(brightness.value),
+      stars: Number(stars.value),
+      showActions: showActions.checked, showGift: showGift.checked, showMusic: showMusic.checked,
+      poemSpeed: Number(poemSpeed.value),
       greetingFont: greetingFont.value,
       treeColor: customTreeColor.checked ? treeColor.value : null,
       poem: poem.value.replace(/\r\n?/gu, '\n'),
@@ -519,6 +476,29 @@
     }
   }
 
+  const presetInput=document.getElementById('preset-file');
+  document.getElementById('import-preset').addEventListener('click',()=>presetInput.click());
+  presetInput.addEventListener('change',async()=>{
+    try {
+      const file=presetInput.files[0];if(!file)return;if(file.size>1000000)throw Error('配置文件过大');
+      const preset=JSON.parse(await file.text());
+      if(typeof preset.title!=='string'||typeof preset.recipient!=='string'||typeof preset.poem!=='string')throw Error('配置文件格式无效');
+      greeting.value=preset.title.slice(0,100);recipient.value=preset.recipient.slice(0,100);poem.value=preset.poem.slice(0,20000);
+      if([...greetingFont.options].some(o=>o.value===preset.font))greetingFont.value=preset.font;
+      if(Number.isFinite(preset.brightness))brightness.value=preset.brightness;
+      if(Number.isFinite(preset.stars))stars.value=preset.stars;
+      if(typeof preset.showActions==='boolean')showActions.checked=preset.showActions;
+      if(typeof preset.showGift==='boolean')showGift.checked=preset.showGift;
+      if(typeof preset.showMusic==='boolean')showMusic.checked=preset.showMusic;
+      copyTemplate.value='custom';syncSliders();report('客户文案已导入，点击预览查看。');
+      presetInput.value='';
+    }catch(error){report(error.message||'无法导入配置','error');presetInput.value='';}
+  });
+  document.getElementById('save-preset').addEventListener('click',()=>{
+    const preset={title:greeting.value,recipient:recipient.value,poem:poem.value,font:greetingFont.value,brightness:Number(brightness.value),stars:Number(stars.value),showActions:showActions.checked,showGift:showGift.checked,showMusic:showMusic.checked};
+    const url=URL.createObjectURL(new Blob([JSON.stringify(preset,null,2)],{type:'application/json'}));
+    const link=document.createElement('a');link.href=url;link.download='noel-config.json';document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),5000);
+  });
   form.addEventListener('submit', event => {
     event.preventDefault();
     void apply('preview');

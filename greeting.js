@@ -8,8 +8,12 @@
   const inkTheme = goldenInk ? getComputedStyle(document.documentElement) : null;
   const width = 438;
   const height = 145;
-  const greetingText = canvas.textContent.trim() || 'Merry Christmas — luisa';
-  const fontStyle = document.documentElement.dataset.greetingFont || 'handwritten';
+  const titleText = document.documentElement.dataset.greetingTitle ?? 'Merry Christmas';
+  const recipientText = document.documentElement.dataset.recipient ?? 'Lulu';
+  const greetingText = [titleText,recipientText].filter(Boolean).join(' ');
+  const normalized = value => value.replace(/[‘’]/g, "'").replace(/[“”]/g, '"').replace(/[–—]/g,'-').replace(/…/g,'...').trim();
+  let fontStyle = document.documentElement.dataset.greetingFont || 'handwritten';
+  if (fontStyle === 'handwritten' && ![titleText,recipientText].every(t => /^[\x20-\x7E]*$/.test(normalized(t)))) fontStyle = 'romantic';
   canvas.dataset.fontStyle = fontStyle;
   const characters = Array.from(greetingText).filter(character => !/\s/u.test(character));
   const isClassicEnglish = /^merry christmas$/iu.test(greetingText);
@@ -20,7 +24,7 @@
   const duration = isClassicEnglish ? 3880
     : isLatin ? Math.min(11500, Math.max(3250, latinText.length * 250))
     : Math.max(3880, characters.length * 820);
-  canvas.setAttribute('aria-label', 'Merry Christmas, luisa');
+  canvas.setAttribute('aria-label', [titleText,recipientText].filter(Boolean).join(', '));
 
   // Centerlines are drawn with a flexible nib, in the order they would be written.
   const letters = {
@@ -71,6 +75,7 @@
 
   letters.l = [23, [[0,0],[8,-16],[17,-40],[22,-49],[27,-46],[24,-35],[14,-21],[8,-9],[9,-2],[16,1],[27,-6]]];
   letters.u = [34, [[0,0],[7,-9],[13,-23],[15,-23],[9,-7],[10,0],[16,1],[23,-6],[31,-23],[28,-10],[26,-2],[32,0],[39,-6]]];
+  letters.L = [43, [[37,-44],[43,-49],[40,-52],[31,-50],[21,-40],[12,-22],[7,-8],[0,0],[10,-2],[23,0],[36,-1],[47,-8]]];
   const strokes = [];
   function writeWord(word, left, baseline, scale) {
     const details = [];
@@ -310,19 +315,32 @@
     }
   }
 
+  function drawHandwrittenLine(value, baseline, maxScale) {
+    const text = normalized(value);
+    if (!text) return;
+    const chars = Array.from(text);
+    if (chars.every(ch => ch === ' ' || letters[ch])) {
+      const advance = chars.reduce((n,ch)=>n+(ch===' '?16:letters[ch][0]),0);
+      const k = Math.min(maxScale, 387/Math.max(advance,1));
+      let x = (width-advance*k)/2;
+      for (const word of text.split(' ')) {
+        writeWord(word,x,baseline,k);
+        x += (Array.from(word).reduce((n,ch)=>n+letters[ch][0],0)+16)*k;
+      }
+    } else {
+      const sum = chars.reduce((n,ch)=>n+(latinStrokes[ch] || latinStrokes['?'])[0],0);
+      const k = Math.min(maxScale*1.85,387/Math.max(sum,1));
+      let x = (width-sum*k)/2;
+      for(const ch of chars){
+        const [advance, paths] = latinStrokes[ch] || latinStrokes['?'];
+        for(const path of paths) if(path.length>1) addCurves(path,x,baseline,k,strokes,k*.62,true);
+        x+=advance*k;
+      }
+    }
+  }
   if (fontStyle === 'handwritten') {
-    if (document.documentElement.dataset.customer === 'luisa') {
-      const widthOf = word => Array.from(word).reduce((n,ch)=>n+letters[ch][0],0);
-      const k = .83, gap = 14;
-      const first = (width - (widthOf('Merry') + widthOf('Christmas')) * k - gap) / 2;
-      writeWord('Merry', first, 52, k);
-      writeWord('Christmas', first + widthOf('Merry')*k + gap, 52, k);
-      const nameScale=1.0;
-      writeWord('luisa', (width-widthOf('luisa')*nameScale)/2, 116, nameScale);
-    } else if (isSignature) writeChristmasSignature();
-    else if (isClassicEnglish) writeEnglish();
-    else if (isLatin) writeLatin(latinText);
-    else writeChinese();
+    drawHandwrittenLine(titleText,recipientText ? 52 : 90,.95);
+    drawHandwrittenLine(recipientText,120,1.0);
   }
 
   const segments = [];
@@ -366,16 +384,15 @@
     function wrap() {
       ink.font = preset.style + ' ' + preset.weight + ' ' + size + 'px ' + preset.family;
       const result = [];
-      let line = '', lineWidth = 0;
-      for (const character of Array.from(greetingText.replace(/\s+/gu,' ').trim())) {
-        const charWidth = ink.measureText(character).width + (line ? preset.tracking : 0);
-        if (line && lineWidth + charWidth > maxWidth) {
-          result.push(line); line = ''; lineWidth = 0;
+      for (const value of [titleText,recipientText].filter(Boolean)) {
+        let line='',lineWidth=0;
+        for (const character of Array.from(value)) {
+          const charWidth=ink.measureText(character).width + (line ? preset.tracking : 0);
+          if (line && lineWidth+charWidth>maxWidth) {result.push(line);line='';lineWidth=0;}
+          line+=character;lineWidth+=charWidth;
         }
-        line += character;
-        lineWidth += ink.measureText(character).width + (line.length > 1 ? preset.tracking : 0);
+        if(line)result.push(line);
       }
-      if (line) result.push(line);
       return result;
     }
     do {
@@ -471,7 +488,7 @@
   echo.setAttribute('aria-hidden', 'true');
   poem.append(echo);
   new ResizeObserver(() => {
-    poem.style.setProperty('--poem-duration', (original.offsetHeight / 13) + 's');
+    poem.style.setProperty('--poem-duration', (Math.max(4, original.offsetHeight / Math.max(5, Number(document.documentElement.dataset.poemSpeed)||13))) + 's');
   }).observe(original);
   new ResizeObserver(resizeInk).observe(canvas);
   resizeInk();

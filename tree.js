@@ -40,6 +40,8 @@
   const RIBBON_TURNS = 4.25;
   const RIBBON_PHASE = 1.10;
   const BRANCH_TIERS = 6;
+  const treeBrightness = THREE.MathUtils.clamp(Number(document.documentElement.dataset.treeBrightness)||100,55,160)/100;
+  const starStrength = THREE.MathUtils.clamp(Number(document.documentElement.dataset.starStrength ?? 100),0,200)/100;
   const template = document.documentElement.dataset.treeTemplate;
   const silver = template === 'silver' ? noelSilver : null;
   const fireworks = template === 'fireworks' ? noelFireworks : null;
@@ -774,7 +776,7 @@
       }
 
       float alpha = light * opacity;
-      if (layer == 2.0 || layer == 3.0 || layer == 4.0 || layer == 9.0) alpha *= style > 2.5 ? 1.55 : 1.28;
+      if (layer == 2.0 || layer == 3.0 || layer == 4.0 || layer == 9.0) alpha *= style > 2.5 ? ${(1.55 * Math.max(0.1,starStrength)).toFixed(3)} : ${(1.28 * treeBrightness).toFixed(3)};
       if (alpha < 0.006) discard;
       gl_FragColor = vec4(particleColor, alpha);
     }
@@ -837,8 +839,8 @@
     const roll = Math.random();
     const rim = roll < 0.31;
     const needle = roll >= 0.31 && roll < 0.47;
-    const glint = roll > 0.966;
-    const haze = roll > 0.946 && !glint;
+    const glint = roll > 1 - .034 * starStrength;
+    const haze = roll > 1 - (.02 + .034*starStrength) && !glint;
     const angle = Math.random() * TAU;
     const tier = Math.floor(Math.pow(Math.random(), 1.42) * BRANCH_TIERS);
     const height = rim ? (tier + 0.03 + Math.pow(Math.random(), 2) * 0.27) / BRANCH_TIERS
